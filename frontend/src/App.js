@@ -1,62 +1,77 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import RepairForm from './components/RepairForm';
 import RepairList from './components/RepairList';
 import RepairCompletion from './components/RepairCompletion';
-import CompletedRepair from './components/CompletedRepair';
+import { request } from './api';
 import './App.css';
 
 function App() {
     const [repairs, setRepairs] = useState([]);
-    const [completedRepairs, setCompletedRepairs] = useState([]);
+    const [search, setSearch] = useState('');
+    const [status, setStatus] = useState('all');
+    const [selected, setSelected] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [saving, setSaving] = useState(false);
 
-    // Function to add new repair to the list
-    const addRepair = (repair) => {
-        console.log(repair);
-        setRepairs([...repairs, repair]);
-    };
+    const refresh = useCallback(async () => {
+        setLoading(true); setError('');
+        try { setRepairs(await request()); }
+        catch (err) { setError('Could not load repairs. Check that the API is running.'); }
+        finally { setLoading(false); }
+    }, []);
+    useEffect(() => { refresh(); }, [refresh]);
 
-    // Function to add completed repair details
-    const addCompletion = (completion) => {
-        console.log(completion);
-        setCompletedRepairs([...completedRepairs, completion]);
+    async function save(path, method, body) {
+        setSaving(true); setError('');
+        try {
+            const record = await request(path, { method, body: JSON.stringify(body) });
+            setRepairs(old => [record, ...old.filter(r => r.id !== record.id)]);
+            return true;
+        } catch (err) { setError(err.message); return false; }
+        finally { setSaving(false); }
+    }
+    const complete = async (data) => {
+        const success = await save('/' + selected.id + '/complete', 'PATCH', data);
+        if (success) setSelected(null);
+        return success;
     };
-
-    // Function to trigger print for the repair list
-    const printList = () => {
-        window.print();
-    };
+    const open = repairs.filter(r => r.status === 'open').length;
+    const filtered = repairs.filter(r => (status === 'all' || r.status === status) &&
+        [r.id, r.product, r.model, r.faultDescription, r.customer?.name].some(x =>
+            String(x || '').toLowerCase().includes(search.trim().toLowerCase())));
 
     return (
-        <div className="app-container">
-            <h1>Maintenance System</h1>
-
-            {/* Repair form for adding new repairs */}
-            <RepairForm addRepair={addRepair} />
-
-            {/* Button to print the list */}
-            <button className="print-button" onClick={printList}>
-                Print Repair List
-            </button>
-
-            <hr />
-
-            {/* List of repairs */}
-            <RepairList repairs={repairs} />
-
-            {/* Section to handle repair completion */}
-            <RepairCompletion addCompletion={addCompletion} />
-
-            {/* Display completed repairs */}
-            <h2>Completed Repairs</h2>
-            {completedRepairs.length === 0 ? (
-                <p>No completed repairs yet</p>
-            ) : (
-                completedRepairs.map((comp, index) => (
-                    <CompletedRepair key={index} repair={comp} />
-                ))
-            )}
-        </div>
+        <main className="app-container">
+            <header className="page-header"><div><p className="eyebrow">AIMlearning · Portfolio project</p>
+                <h1>Maintenance &amp; Repair System</h1>
+                <p>Record service requests, manage repairs and track completion costs.</p></div>
+                <button className="print-button secondary" onClick={() => window.print()}>Print repair list</button>
+            </header>
+            <div className="summary">
+                <div><span>Total repairs</span><strong>{loading ? '—' : repairs.length}</strong></div>
+                <div><span>Open repairs</span><strong>{loading ? '—' : open}</strong></div>
+                <div><span>Completed</span><strong>{loading ? '—' : repairs.length - open}</strong></div>
+            </div>
+            <p className="demo-note">Portfolio demo — use fictional customer information only.</p>
+            {error && <div role="alert" className="error">{error} <button className="secondary" onClick={refresh} disabled={saving}>Reload list</button></div>}
+            <div className="workspace">
+                <div className="form-panel">
+                    <RepairForm addRepair={data => save('', 'POST', data)} saving={saving || loading} />
+                    {selected && <RepairCompletion key={selected.id} repair={selected} addCompletion={complete} saving={saving} cancel={() => setSelected(null)} />}
+                </div>
+                <section className="list-panel">
+                    <h2>Repair records</h2>
+                    <div className="filters">
+                        <label>Search <input value={search} onChange={e => setSearch(e.target.value)} placeholder="ID, product, model, customer…" /></label>
+                        <label>Status <select value={status} onChange={e => setStatus(e.target.value)}>
+                            <option value="all">All repairs</option><option value="open">Open</option><option value="completed">Completed</option>
+                        </select></label>
+                    </div>
+                    {loading ? <p role="status">Loading records…</p> : <RepairList repairs={filtered} onComplete={setSelected} saving={saving || loading} />}
+                </section>
+            </div>
+        </main>
     );
 }
-
 export default App;

@@ -1,98 +1,27 @@
 import React, { useState } from 'react';
-
-function RepairForm({ addRepair }) {
-    const [product, setProduct] = useState('');
-    const [model, setModel] = useState('');
-    const [purchaseDate, setPurchaseDate] = useState('');
-    const [receiptNumber, setReceiptNumber] = useState('');
-    const [warrantyValid, setWarrantyValid] = useState(false);
-    const [faultDescription, setFaultDescription] = useState('');
-    const [leasingBike, setLeasingBike] = useState(false);
-    const [name, setName] = useState('');
-    const [phone, setPhone] = useState('');
-    const [email, setEmail] = useState('');
-    const [serviceDate, setServiceDate] = useState('');
-
-    const handleSubmit = (e) => {
+const initial = {product:'', model:'', modelNumber:'', purchaseDate:'', receiptNumber:'', warrantyValid:false, faultDescription:'', leasingBike:false, name:'', phone:'', email:'', serviceDate:''};
+function RepairForm({ addRepair, saving }) {
+    const [form, setForm] = useState(initial);
+    const change = e => setForm(old => ({ ...old, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+    const field = (name, label, type='text', required=false) => <label>{label}<input name={name} type={type} value={form[name]} onChange={change} required={required} /></label>;
+    async function submit(e) {
         e.preventDefault();
-
-        if (!product || !model || !faultDescription || !name || !phone || !email || !serviceDate) {
-            alert("Please fill in all required fields.");
-            return;
-        }
-
-        const repairData = {
-            product,
-            model,
-            purchaseDate,
-            receiptNumber,
-            warrantyValid,
-            faultDescription,
-            leasingBike,
-            customer: {
-                name,
-                phone,
-                email,
-            },
-            serviceDate,
-        };
-
-        addRepair(repairData);
-        // Clear form fields
-        setProduct('');
-        setModel('');
-        setPurchaseDate('');
-        setReceiptNumber('');
-        setWarrantyValid(false);
-        setFaultDescription('');
-        setLeasingBike(false);
-        setName('');
-        setPhone('');
-        setEmail('');
-        setServiceDate('');
-    };
-
-    return (
-        <form onSubmit={handleSubmit}>
-            <h2>Product to be Repaired</h2>
-            {/* Form fields for product details */}
-            <label>Product:</label>
-            <input type="text" value={product} onChange={(e) => setProduct(e.target.value)} required />
-            <br />
-            <label>Model:</label>
-            <input type="text" value={model} onChange={(e) => setModel(e.target.value)} required />
-            <br />
-            <label>Purchase Date:</label>
-            <input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} />
-            <br />
-            <label>Receipt Number:</label>
-            <input type="text" value={receiptNumber} onChange={(e) => setReceiptNumber(e.target.value)} />
-            <br />
-            <label>Warranty Valid:</label>
-            <input type="checkbox" checked={warrantyValid} onChange={(e) => setWarrantyValid(e.target.checked)} />
-            <br />
-            <label>Fault Description:</label>
-            <textarea value={faultDescription} onChange={(e) => setFaultDescription(e.target.value)} required />
-            <br />
-            <label>Leasing Bike:</label>
-            <input type="checkbox" checked={leasingBike} onChange={(e) => setLeasingBike(e.target.checked)} />
-            <br />
-            <h3>Customer Contact Details</h3>
-            <label>Name:</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
-            <br />
-            <label>Phone Number:</label>
-            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-            <br />
-            <label>Email:</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <br />
-            <label>Service Reception Date:</label>
-            <input type="date" value={serviceDate} onChange={(e) => setServiceDate(e.target.value)} required />
-            <br />
-            <button type="submit">Submit Repair</button>
-        </form>
-    );
+        const { name, phone, email, ...rest } = form;
+        if (await addRepair({...rest, customer:{name,phone,email}})) setForm(initial);
+    }
+    return <form className="repair-form" onSubmit={submit}>
+        <h2>New repair</h2><h3>Product details</h3>
+        <div className="form-grid">
+            {field('product','Product','text',true)}{field('model','Model','text',true)}
+            {field('modelNumber','Model number')}{field('receiptNumber','Receipt number')}
+            {field('purchaseDate','Purchase date','date')}{field('serviceDate','Reception date','date',true)}
+            <label className="check"><input name="warrantyValid" type="checkbox" checked={form.warrantyValid} onChange={change}/> Warranty valid</label>
+            <label className="check"><input name="leasingBike" type="checkbox" checked={form.leasingBike} onChange={change}/> Leasing bike</label>
+        </div>
+        <label>Fault description<textarea name="faultDescription" value={form.faultDescription} onChange={change} required /></label>
+        <h3>Customer details</h3>
+        <div className="form-grid">{field('name','Name','text',true)}{field('phone','Phone','tel',true)}{field('email','Email','email',true)}</div>
+        <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Create repair'}</button>
+    </form>;
 }
-
 export default RepairForm;

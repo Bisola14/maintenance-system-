@@ -1,85 +1,35 @@
-/* General page styling */
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #e9ecef;
-  margin: 0;
-  padding: 20px;
-}
-
-h1 {
-  color: #343a40;
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-form {
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  margin-bottom: 30px;
-}
-
-/* Grid layout for form */
-.repair-form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.repair-form-grid label {
-  margin: 5px 0;
-  color: #495057;
-}
-
-.repair-form-grid input[type="text"],
-.repair-form-grid input[type="date"],
-.repair-form-grid input[type="number"],
-.repair-form-grid input[type="tel"],
-.repair-form-grid input[type="email"],
-.repair-form-grid textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  font-size: 16px;
-}
-
-.repair-form-grid input[type="checkbox"] {
-  width: auto;
-  margin-left: 10px;
-}
-
-button {
-  grid-column: span 2;
-  background: #007bff;
-  color: #ffffff;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-button:hover {
-  background: #0056b3;
-}
-
-/* Ensure sections are kept together when printing */
-@media print {
-  /* Avoid breaking sections between pages */
-  .repair-item, .completed-repair, .repair-form-container {
-    page-break-inside: avoid;
-  }
-
-  /* Hide print button */
-  .print-button {
-    display: none;
-  }
-
-  /* Reduce margins and paddings for better print fit */
-  body, .app-container {
-    margin: 0;
-    padding: 0;
-  }
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f1f5f7; color: #172b3b; font-family: system-ui, sans-serif; }
+.app-container { max-width: 1440px; margin: auto; padding: 32px; }
+.page-header { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:24px; }
+.eyebrow { text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; font-weight:700; color:#176b70; }
+h1 { font-size:clamp(1.6rem,3vw,2.5rem); margin:8px 0; }
+h2 { font-size:1.25rem; margin:0 0 16px; } h3 { font-size:.9rem; margin:20px 0 12px; color:#466575; }
+p { color:#466575; }
+.summary { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.summary div { background:#fff; border:1px solid #dbe5e9; border-radius:12px; padding:20px; }
+.summary span { display:block; color:#466575; font-size:.9rem; }
+.summary strong { display:block; font-size:2rem; color:#176b70; }
+.workspace { display:grid; gap:22px; grid-template-columns:minmax(300px, 390px) minmax(0,1fr); align-items:start; }
+.repair-form,.list-panel { background:white; border:1px solid #dbe5e9; border-radius:12px; padding:20px; margin-bottom:18px; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+label { display:block; font-size:.85rem; font-weight:600; margin:8px 0; }
+input:not([type=checkbox]),textarea,select { display:block; width:100%; padding:10px; border:1px solid #b6c8ce; border-radius:6px; margin-top:5px; font:inherit; color:inherit; background:white; }
+textarea { min-height:80px; resize:vertical; }
+.check { display:flex; align-items:center; gap:7px; }
+button { background:#176b70; color:white; border:1px solid transparent; border-radius:7px; padding:10px 14px; font:inherit; font-weight:600; cursor:pointer; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+button.secondary { background:white; color:#176b70; border-color:#b6c8ce; }
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid #63b9bc; outline-offset:2px; }
+.filters { display:flex; gap:12px; } .filters label:first-child{ flex:1; }
+.table-wrap { overflow:auto; } table { width:100%; border-collapse:collapse; text-align:left; font-size:.85rem; }
+th,td { border-bottom:1px solid #e3ebee; vertical-align:top; padding:12px 8px; overflow-wrap:anywhere; }
+th { color:#466575; } small { display:block; color:#466575; margin-top:5px; }
+.badge { display:inline-block; padding:4px 8px; border-radius:12px; font-size:.75rem; font-weight:700; background:#fff0ce; color:#79570a; }
+.badge.completed { background:#d5ece4; color:#155c43; }
+.actions { display:flex; gap:8px; } .total { font-weight:700; }
+.error { background:#fff1f1; color:#9f2222; padding:12px; margin-bottom:16px; border-radius:8px; }
+.demo-note,.empty { font-size:.9rem; }
+@media(max-width:920px) { .workspace { grid-template-columns:1fr; } .app-container { padding:18px; } }
+@media(max-width:520px) { .form-grid{grid-template-columns:1fr;} .summary{gap:6px;} .summary div{padding:10px;} .summary span{font-size:.76rem;} .page-header{align-items:flex-start;flex-direction:column;} }
+@media print { .form-panel,.filters,.print-button,.complete-button,.error,.demo-note {display:none;} .workspace{display:block;} .app-container{padding:0;} .list-panel{border:0;} .table-wrap{overflow:visible;} tr{break-inside:avoid;} }
