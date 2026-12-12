@@ -105,7 +105,7 @@ npm run build
 
 - Active app: `frontend/` and `backend/`. The nested `maintenance-system/` package is an earlier setup retained for history.
 - This is a local portfolio prototype, not production-ready: there is no user authentication or access control. Use fictional data only and do not expose the API publicly with real customer information. A production deployment would need authentication, authorization, backups and privacy safeguards.
-- The original Render configuration is retained as historical deployment scaffolding; a current public deployment has not been verified.
+- On Render (detected via its `RENDER=true` environment variable), the backend binds to `0.0.0.0` on the assigned `PORT`. The hosted API is a read-only portfolio demo: `/` describes the service, `/health` reports readiness and `/api/repairs` returns fictional sample records only. It never opens the SQLite database, and create/complete requests are disabled. The full workflow remains available locally. Hosting the React frontend is a separate deployment.
 
 ## Author
 
